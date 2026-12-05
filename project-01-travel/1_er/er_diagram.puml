@@ -1,0 +1,152 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity "countries" as countries {
+* id : serial <<PK>>
+  --
+* name : varchar(100) <<UK>>
+}
+
+entity "cities" as cities {
+* id : serial <<PK>>
+  --
+* country_id : integer <<FK, UK>>
+* name : varchar(100) <<UK>>
+}
+
+entity "airports" as airports {
+* iata_code : char(3) <<PK>>
+  --
+* city_id : integer <<FK>>
+* name : varchar(100)
+}
+
+entity "airlines" as airlines {
+* id : serial <<PK>>
+  --
+* name : varchar(150) <<UK>>
+}
+
+entity "routes" as routes {
+* id : serial <<PK>>
+  --
+* flight_no : varchar(20) <<UK>>
+* airline_id : integer <<FK>>
+* from_iata : char(3) <<FK>>
+* to_iata : char(3) <<FK>>
+}
+
+entity "flights" as flights {
+* id : serial <<PK>>
+  --
+* route_id : integer <<FK, UK>>
+* departure_at : timestamp <<UK>>
+* arrival_at : timestamp
+* base_price : numeric(10,2)
+}
+
+entity "hotels" as hotels {
+* id : serial <<PK>>
+  --
+* city_id : integer <<FK, UK>>
+* name : varchar(150) <<UK>>
+* stars : integer
+* price_per_night : numeric(10,2)
+}
+
+entity "users" as users {
+* id : serial <<PK>>
+  --
+* email : varchar(255) <<UK>>
+* last_name : varchar(100)
+* first_name : varchar(100)
+  middle_name : varchar(100)
+}
+
+entity "user_phones" as user_phones {
+* id : serial <<PK>>
+  --
+* user_id : integer <<FK, UK>>
+* phone : varchar(30) <<UK>>
+* is_primary : boolean
+}
+
+entity "passengers" as passengers {
+* id : serial <<PK>>
+  --
+* passport : varchar(20) <<UK>>
+* last_name : varchar(100)
+* first_name : varchar(100)
+  middle_name : varchar(100)
+* birth_date : date
+}
+
+entity "orders" as orders {
+* id : serial <<PK>>
+  --
+* user_id : integer <<FK>>
+* order_number : varchar(20) <<UK>>
+* created_at : timestamp
+* status : varchar(20)
+}
+
+entity "payments" as payments {
+* id : serial <<PK>>
+  --
+* order_id : integer <<FK, UK1>>
+* payment_code : varchar(50) <<UK2>>
+* method : varchar(20)
+* paid_at : timestamp
+* amount : numeric(10,2)
+}
+
+entity "flight_tickets" as flight_tickets {
+* id : serial <<PK>>
+  --
+* order_id : integer <<FK, UK>>
+* flight_id : integer <<FK, UK>>
+* passenger_id : integer <<FK, UK>>
+* ticket_class : varchar(20)
+* ticket_price : numeric(10,2)
+}
+
+entity "hotel_stays" as hotel_stays {
+* id : serial <<PK>>
+  --
+* order_id : integer <<FK>>
+* hotel_id : integer <<FK>>
+* check_in : date
+* check_out : date
+* guests : integer
+* price_per_night : numeric(10,2)
+}
+
+entity "reviews" as reviews {
+* id : serial <<PK>>
+  --
+* user_id : integer <<FK>>
+* hotel_id : integer <<FK>>
+* rating : integer
+  review_text : text
+* reviewed_at : timestamp
+}
+
+countries ||--o{ cities : "содержит (1:N)"
+cities ||--o{ airports : "расположен в (1:N)"
+cities ||--o{ hotels : "находится в (1:N)"
+airlines ||--o{ routes : "обслуживает (1:N)"
+airports ||--o{ routes : "вылет from_iata (1:N)"
+airports ||--o{ routes : "прилёт to_iata (1:N)"
+routes ||--o{ flights : "выполняется по (1:N)"
+users ||--o{ user_phones : "имеет (1:N)"
+users ||--o{ orders : "оформляет (1:N)"
+users ||--o{ reviews : "оставляет (1:N)"
+orders ||--o| payments : "оплачивается (1:0..1)"
+orders ||--o{ flight_tickets : "включает (1:N)"
+orders ||--o{ hotel_stays : "включает (1:N)"
+flights ||--o{ flight_tickets : "продаётся на (1:N)"
+passengers ||--o{ flight_tickets : "летит по (1:N)"
+hotels ||--o{ hotel_stays : "бронируется в (1:N)"
+hotels ||--o{ reviews : "получает (1:N)"
+@enduml
